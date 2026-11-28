@@ -115,12 +115,15 @@ public class SortingTests
         Assert.Contains("integer key", error.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Integer_sorts_order_records_by_the_key_they_are_given()
+    [Theory]
+    [MemberData(nameof(TestData.IntegerSorts), MemberType = typeof(TestData))]
+    public void Integer_sorts_order_records_by_the_key_they_are_given(string id)
     {
+        // No comparer is passed, so the tuples' default order (by name) would give Ana, Ben, Cy, Di:
+        // only ordering by the key gives the expected result.
         (string Name, int Age)[] people = [("Ana", 31), ("Ben", 25), ("Cy", 31), ("Di", 19)];
 
-        new RadixSort().Sort(people, integerKey: p => p.Age);
+        TestData.Sort(id).Sort(people, integerKey: p => p.Age);
 
         string[] expected = ["Di", "Ben", "Ana", "Cy"];
         Assert.Equal(expected, people.Select(p => p.Name));
